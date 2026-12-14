@@ -39,14 +39,20 @@ grep -Fqx '[Service]' "${floors[2]}" && grep -Fqx '[Slice]' "${floors[3]}" ||
   fail "memory floors use the section their unit type reads"
 pass "8 GiB installs scale the desktop's memory floors to an eighth of RAM"
 
-printf 'MemTotal:       12000000 kB\n' >"$meminfo"
+printf 'MemTotal:       16000000 kB\n' >"$meminfo"
 run_low_memory
-[[ ! -e $zram_dir/95-omarchy-low-memory.conf && ! -e $sysctl_dir/zz-omarchy-low-memory.conf ]] ||
-  fail "12 GiB and larger installs remove stale low-memory overrides"
+[[ -f $zram_dir/95-omarchy-low-memory.conf && -f $sysctl_dir/zz-omarchy-low-memory.conf ]] ||
+  fail "16 GiB installs write the compressed-swap profile"
 for floor in "${floors[@]}"; do
   [[ ! -e $floor ]] || fail "12 GiB and larger installs keep the 1G memory floors" "$floor"
 done
-pass "12 GiB and larger installs keep the default profile and clean up stale overrides"
+pass "12-16 GiB installs get the compressed-swap profile and keep the 1G memory floors"
+
+printf 'MemTotal:       32000000 kB\n' >"$meminfo"
+run_low_memory
+[[ ! -e $zram_dir/95-omarchy-low-memory.conf && ! -e $sysctl_dir/zz-omarchy-low-memory.conf ]] ||
+  fail "32 GiB and larger installs remove stale low-memory overrides"
+pass "32 GiB and larger installs keep the default profile and clean up stale overrides"
 
 printf 'MemTotal:        4000000 kB\n' >"$meminfo"
 run_low_memory
